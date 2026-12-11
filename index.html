@@ -79,6 +79,14 @@ textarea{min-height:90px;resize:vertical}
 .notice b{display:block;font-size:15.5px;margin-bottom:4px}
 .progress{height:8px;background:#e8edf5;border-radius:6px;overflow:hidden;margin-top:8px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#2f80ed);width:0;transition:width .3s}
+.batch .sentchk{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px;cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;margin:0}
+.batch .sentchk input{width:18px;height:18px;margin:0;accent-color:#1f7a3a}
+.batch.sent{background:#e6f4ea;border-color:#8cc79f}
+.batch.sent .lbl{color:#1f7a3a;font-weight:600}
+.bad{border-color:var(--err)!important;box-shadow:0 0 0 3px rgba(180,35,24,.15)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#1d2433;color:#fff;padding:12px 18px;border-radius:10px;font-size:14.5px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:transform .25s;z-index:50}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--err)}
 .count{font-size:13px;color:var(--muted);margin-top:6px}
 .batch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
 .batch .lbl{flex:1 1 160px}
@@ -137,7 +145,10 @@ footer a{color:var(--acc)}
       <div><label data-i="fName"></label><input id="fName" autocomplete="name"></div>
       <div><label data-i="fYears"></label><input id="fYears" type="number" min="0" max="60"></div>
     </div>
-    <label data-i="fAddr"></label><input id="fAddr" autocomplete="street-address">
+    <div class="row">
+      <div style="flex:3 1 260px"><label data-i="fAddr"></label><input id="fAddr" autocomplete="street-address" data-ph="addrPh"></div>
+      <div style="flex:1 1 120px"><label data-i="fPc"></label><input id="fPc" autocomplete="postal-code" placeholder="SW1A 0AA"></div>
+    </div>
     <label data-i="fProf"></label><select id="fProf"></select>
     <label data-i="fStory"></label>
     <textarea id="fStory" data-ph="storyPh"></textarea>
@@ -151,7 +162,7 @@ footer a{color:var(--acc)}
     <label data-i="body"></label><textarea id="letter"></textarea>
     <label class="chk" id="confirmRow"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
     <div id="bulkBox" hidden>
-      <div class="notice"><b id="bulkTitle"></b><span id="bulkInfo"></span>
+      <div class="notice"><b id="bulkTitle"></b><span id="bulkInfo"></span> <span id="bulkHow"></span>
         <div class="progress"><i id="bulkBar"></i></div>
         <div class="count" id="bulkCount"></div>
       </div>
@@ -168,6 +179,7 @@ footer a{color:var(--acc)}
 </main>
 
 <footer data-i="foot"></footer>
+<div id="toast" role="status"></div>
 
 <script>
 "use strict";
@@ -238,11 +250,13 @@ const I18N = {
     selAll: "Select all shown", selNone: "Clear selection", selected: " MPs selected",
     ownSend: "Send to your own MP", group: "Group", sent: "opened",
     bulkTitle: "Important: each email goes to a maximum of {b} MPs",
-    bulkInfo: "Email services do not allow hundreds of recipients in one message, so your {total} selected MPs have been split into {n} groups. You need to click and send each group separately - one click per group - until every group is marked as opened. Group emails start with 'Dear Member of Parliament'.",
-    bulkCount: "{done} of {n} groups opened",
+    bulkInfo: "Email services do not allow hundreds of recipients in one message, so your {total} selected MPs have been split into {n} groups. You need to click and send each group separately - one click per group - Group emails start with 'Dear Member of Parliament'.",
+    bulkCount: "{done} of {n} groups marked as sent",
+    sentLbl: "Sent", copyTo: "Copy emails",
+    bulkHow: "After sending a group, tick 'Sent' so you can keep track. Your ticks are saved in this browser.",
     oneClickNote: "Each email can go to up to {b} MPs at a time, so after selecting all MPs you will need to click each group in step 3 to send it.",
     allShow: "Show all MPs", allHide: "Hide list", filterPh: "Search by name, constituency or party",
-    s2: "Your details", fName: "Full name", fYears: "Years in the UK (optional)", fAddr: "Address",
+    s2: "Your details", fName: "Full name", fYears: "Years in the UK (optional)", fAddr: "Address (house number, street, town)", fPc: "Postcode", addrPh: "e.g. 12 High Street, Leeds",
     fStory: "Your situation - a few sentences (optional)",
     storyPh: "e.g. I qualified overseas, moved to the UK in 2022 and have worked as an OV in a cattle plant since then. My family and I were planning to apply for ILR in 2027.",
     storyTip: "Letters in your own words carry more weight. Your details are not stored anywhere.",
@@ -255,7 +269,7 @@ const I18N = {
       pcEmpty: "Please enter your postcode.", loading: "Loading...", pcBad: "Postcode not found.",
       noMp: "No MP found for this constituency.", net: "Connection error, please try again.",
       noEmail: "No email on record for this MP.", needRecip: "Pick at least one MP first.",
-      needName: "Enter your name and address.", needConfirm: "Tick the confirmation box.",
+      needName: "Enter your name, address and postcode in step 2 before sending.", needConfirm: "Tick the confirmation box.",
       copied: "Copied.", opened: "Email opened - remember to press Send.",
       emails: "Getting email addresses: ",
       hostHint: "Make sure you open the page from its GitHub Pages link or a normal browser tab, not a preview.", listed: " MPs listed", own: "This is already your MP.",
@@ -286,6 +300,19 @@ async function getJSON(url, tries = 3){
     }
   }
 }
+/* "sent" ticks, keyed by the first address of each group, saved in this browser */
+const SENT_KEY = "ilr_sent_v1";
+let SENT = new Set();
+try { SENT = new Set(JSON.parse(localStorage.getItem(SENT_KEY) || "[]")); } catch (e) {}
+function saveSent(){ try { localStorage.setItem(SENT_KEY, JSON.stringify([...SENT])); } catch (e) {} }
+
+let toastTimer = null;
+function toast(text, cls){
+  const el = $("toast");
+  el.textContent = text; el.className = "show" + (cls ? " " + cls : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = ""; }, 4500);
+}
+
 /* light cache (24h) so repeated visits do not hammer the Parliament API */
 const CACHE_KEY = "ilr_mp_cache_v1", CACHE_MS = 24 * 3600 * 1000;
 function cacheLoad(){
@@ -357,6 +384,7 @@ async function lookup(){
     const m = hit && hit.currentRepresentation && hit.currentRepresentation.member && hit.currentRepresentation.member.value;
     if (!m) return setMsg(msg, tm("noMp"), "err");
     S.pc = pc;
+    if (!$("fPc").value.trim()) $("fPc").value = fmtPc(pc);
     S.mp = { id: m.id, name: m.nameDisplayAs, party: m.latestParty ? m.latestParty.name : "",
              thumb: m.thumbnailUrl || API.thumb(m.id), constituency: hit.name };
     S.mp.email = await getEmail(m.id);
@@ -526,7 +554,7 @@ function buildLetter(){
     profText: (PROFESSIONS.find(x => x.id === $("fProf").value) || PROFESSIONS[0]).text,
     name: $("fName").value.trim() || "[Your name]",
     address: $("fAddr").value.trim() || "[Your address]",
-    postcode: S.pc ? fmtPc(S.pc) : "[Postcode]"
+    postcode: $("fPc").value.trim() ? fmtPc($("fPc").value) : (S.pc ? fmtPc(S.pc) : "[Postcode]")
   };
   const fill = s => s.replace(/\{(\w+)\}/g, (_, k) => map[k] != null ? map[k] : "");
   map.greeting = fill(own ? LETTER.greetingOwn : LETTER.greetingGeneric);
@@ -574,32 +602,54 @@ function renderBatches(su, bd){
   for (let i = 0; i < others.length; i += BATCH) groups.push(others.slice(i, i + BATCH));
   $("bulkTitle").textContent = t("bulkTitle").replace("{b}", BATCH);
   $("bulkInfo").textContent = t("bulkInfo").replace("{n}", groups.length).replace("{total}", others.length);
-  const done = groups.filter((g, i) => S.sentBatches.has("g" + i)).length;
+  $("bulkHow").textContent = t("bulkHow");
+  const keyOf = to => to.join(",").slice(0, 200);
+  const done = groups.filter(g => SENT.has(keyOf(g))).length;
   $("bulkCount").textContent = t("bulkCount").replace("{done}", done).replace("{n}", groups.length);
   $("bulkBar").style.width = (groups.length ? Math.round(100 * done / groups.length) : 0) + "%";
   const gbd = genericBody(bd);
-  const row = (key, label, to, body) => {
+  const row = (label, to, body) => {
     const L = links(to, [], su, body);
-    const done = S.sentBatches.has(key);
-    return `<div class="batch${done ? " done" : ""}" data-key="${key}"><span class="lbl">${esc(label)}${done ? " - " + esc(t("sent")) : ""}</span>
+    const key = keyOf(to);
+    const sent = SENT.has(key), opened = S.sentBatches.has(key);
+    return `<div class="batch${sent ? " sent" : opened ? " done" : ""}" data-key="${esc(key)}" data-to="${esc(to.join(","))}">
+      <span class="lbl">${esc(label)}${!sent && opened ? " - " + esc(t("sent")) : ""}</span>
       <a class="btn small" href="${esc(L.gmail)}" target="_blank" rel="noopener">Gmail</a>
       <a class="btn small" href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a>
-      <a class="btn sec small" href="${esc(L.mail)}">${esc(t("sendMail"))}</a></div>`;
+      <a class="btn sec small" href="${esc(L.mail)}">${esc(t("sendMail"))}</a>
+      <button class="btn sec small" data-copyto="1">${esc(t("copyTo"))}</button>
+      <label class="sentchk"><input type="checkbox" data-sent="1"${sent ? " checked" : ""}>${esc(t("sentLbl"))}</label>
+    </div>`;
   };
-  let html = own ? row("own", t("ownSend") + " (" + S.mp.name + ")", [own], bd) : "";
-  groups.forEach((g, i) => { html += row("g" + i, t("group") + " " + (i + 1) + " / " + groups.length + " (" + g.length + ")", g, gbd); });
+  let html = own ? row(t("ownSend") + " (" + S.mp.name + ")", [own], bd) : "";
+  groups.forEach((g, i) => { html += row(t("group") + " " + (i + 1) + " / " + groups.length + " (" + g.length + ")", g, gbd); });
   $("batches").innerHTML = html;
 }
 
+function flagField(id){
+  const el = $(id);
+  el.classList.add("bad");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.focus({ preventScroll: true }), 300);
+}
 function guardSend(ev){
   const msg = $("sendMsg");
-  let err = "";
+  let err = "", field = "";
   if (S.extra.some(m => m.email === null)) err = tm("fetching");
-  else if (!recipients().to.length) err = S.mp && !S.mp.email ? tm("noEmail") : tm("needRecip");
-  else if (!$("fName").value.trim() || !$("fAddr").value.trim()) err = tm("needName");
-  else if (S.mp && !$("confirm").checked) err = tm("needConfirm");
-  if (err) { ev.preventDefault(); return setMsg(msg, err, "err"); }
+  else if (!recipients().to.length && !isBulk()) err = S.mp && !S.mp.email ? tm("noEmail") : tm("needRecip");
+  else if (!$("fName").value.trim()) { err = tm("needName"); field = "fName"; }
+  else if (!$("fAddr").value.trim()) { err = tm("needName"); field = "fAddr"; }
+  else if (!$("fPc").value.trim()) { err = tm("needName"); field = "fPc"; }
+  else if (S.mp && !$("confirm").checked) { err = tm("needConfirm"); field = "confirm"; }
+  if (err) {
+    ev.preventDefault();
+    setMsg(msg, err, "err");
+    toast(err, "err");
+    if (field) flagField(field);
+    return;
+  }
   setMsg(msg, tm("opened"), "ok");
+  toast(tm("opened"));
   const b = ev.currentTarget && ev.currentTarget.closest ? ev.currentTarget.closest(".batch") : null;
   if (b) { S.sentBatches.add(b.dataset.key); setTimeout(updateLinks, 0); }
   else updateLinks();
@@ -626,11 +676,26 @@ $("chips").addEventListener("click", e => {
 });
 $("selAll").addEventListener("click", () => { if (S.all) selectAllShown(); });
 $("selNone").addEventListener("click", clearExtra);
-$("batches").addEventListener("click", e => {
+$("batches").addEventListener("click", async e => {
+  const row = e.target.closest(".batch"); if (!row) return;
+  if (e.target.closest("[data-copyto]")) {
+    try { await navigator.clipboard.writeText(row.dataset.to.split(",").join("; ")); toast(tm("copied")); }
+    catch (er) { toast(row.dataset.to); }
+    return;
+  }
   const a = e.target.closest("a"); if (!a) return;
   guardSend({ preventDefault: () => e.preventDefault(), currentTarget: a });
 });
-["fName","fYears","fAddr","fStory"].forEach(id => $(id).addEventListener("input", () => regenerate(false)));
+$("batches").addEventListener("change", e => {
+  if (!e.target.matches("[data-sent]")) return;
+  const key = e.target.closest(".batch").dataset.key;
+  if (e.target.checked) SENT.add(key); else SENT.delete(key);
+  saveSent();
+  updateLinks();
+});
+["fName","fAddr","fPc","confirm"].forEach(id => $(id).addEventListener("input", () => $(id).classList.remove("bad")));
+$("confirm").addEventListener("change", () => $("confirm").classList.remove("bad"));
+["fName","fYears","fAddr","fPc","fStory"].forEach(id => $(id).addEventListener("input", () => regenerate(false)));
 $("fProf").addEventListener("change", () => regenerate(false));
 $("ctaAll").addEventListener("click", () => { $("oneClickAll").scrollIntoView({ behavior: "smooth", block: "center" }); $("oneClickAll").click(); });
 $("ctaOwn").addEventListener("click", () => { $("pc").scrollIntoView({ behavior: "smooth", block: "center" }); $("pc").focus(); });
