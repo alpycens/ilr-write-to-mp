@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veteriner hekimler ve halk sağlığı için ILR muafiyeti</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--muted:#5d6678;--line:#dde1e8;--acc:#0b5cad;--acc2:#0a4a8a;--ok:#1f7a3a;--err:#b42318;--sel:#eaf2fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{position:relative;overflow:hidden;color:#fff;padding:22px 20px 34px;
+  background:radial-gradient(900px 420px at 85% -10%,rgba(46,160,140,.45),transparent 60%),
+             radial-gradient(700px 380px at -10% 110%,rgba(40,110,220,.40),transparent 60%),
+             linear-gradient(135deg,#0b1830 0%,#12264a 55%,#0f3a4a 100%)}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px}
+header .wrap,main,footer{max-width:820px;margin:0 auto}
+header .wrap{position:relative;z-index:1}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.badge{display:inline-flex;gap:8px;flex-wrap:wrap;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#bfe9de}
+.badge span{border:1px solid rgba(191,233,222,.35);background:rgba(255,255,255,.06);padding:4px 10px;border-radius:20px}
+header h1{margin:0 0 14px;font-size:clamp(28px,5vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.02em;max-width:720px}
+header h1 em{font-style:normal;background:linear-gradient(90deg,#6ee7c8,#7cc4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header .lead{margin:0 0 22px;color:#d4deef;font-size:clamp(15px,2.2vw,18px);max-width:680px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.cta .btn{padding:13px 20px;font-size:16px;border-radius:10px}
+.cta .btn.hero{background:linear-gradient(90deg,#14b8a6,#2f80ed);box-shadow:0 8px 24px rgba(20,184,166,.35)}
+.cta .btn.hero:hover{filter:brightness(1.08)}
+.cta .btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.cta .btn.ghost:hover{background:rgba(255,255,255,.16)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px 16px;backdrop-filter:blur(4px)}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:800;color:#fff}
+.stat span{font-size:13.5px;color:#c9d6ea}
+.stat small{display:block;margin-top:4px;font-size:11.5px;color:#8fa3c2}
+.lang{display:flex;gap:6px}
+.lang button{background:transparent;border:1px solid #5a6a88;color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer}
+.lang button.on{background:#fff;color:#12213b}
+main{padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:18px}
+.card h3{margin:18px 0 6px;font-size:15px}
+.step{display:inline-block;background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+#letter{min-height:360px;font-family:Georgia,"Times New Roman",serif;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:#e8edf5;color:var(--ink)}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:14px;margin-top:8px;min-height:20px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.mp{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.mp img{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#e6e9ef}
+.mp .nm{font-size:17px;font-weight:700}
+.meta{font-size:14px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:12px}
+.chk input{width:auto;margin-top:4px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+#allWrap{margin-top:10px}
+#mpList{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border-bottom:0}
+.li:hover{background:#f7f9fc}
+.li.on{background:var(--sel)}
+.li input{width:auto}
+.li img{width:36px;height:36px;border-radius:6px;object-fit:cover;background:#e6e9ef;flex:none}
+.li .n{font-weight:600;font-size:14px}
+.li .c{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--sel);border:1px solid #c5d8f0;border-radius:14px;padding:2px 6px 2px 10px;font-size:13px;display:flex;align-items:center;gap:4px}
+.chip button{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-top:6px}
+.batch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
+.batch .lbl{flex:1 1 160px}
+.batch.done{background:#eef7f0;border-color:#b9dcc3}
+footer{padding:0 20px 40px;font-size:13px;color:var(--muted)}
+footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="topbar">
+    <div class="badge"><span>One Health</span><span data-i="bFood"></span><span data-i="bAnimal"></span></div>
+    <div class="lang"><button data-lang="tr" class="on">TR</button><button data-lang="en">EN</button></div>
+  </div>
+  <h1 data-i="title"></h1>
+  <p class="lead" data-i="lead"></p>
+  <div class="cta">
+    <button class="btn hero" id="ctaAll" data-i="ctaAll"></button>
+    <button class="btn ghost" id="ctaOwn" data-i="ctaOwn"></button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>%95</b><span data-i="st1"></span><small data-i="st1s"></small></div>
+    <div class="stat"><b>%30</b><span data-i="st2"></span><small data-i="st2s"></small></div>
+    <div class="stat"><b>650</b><span data-i="st3"></span><small data-i="st3s"></small></div>
+  </div>
+</div></header>
+
+<main>
+  <section class="card">
+    <h2><span class="step">1</span><span data-i="s1"></span></h2>
+    <label for="pc" data-i="pcLabel"></label>
+    <div class="inline">
+      <input id="pc" placeholder="SW1A 0AA" autocomplete="postal-code">
+      <button class="btn" id="pcBtn" data-i="find"></button>
+    </div>
+    <div class="msg" id="pcMsg"></div>
+    <div id="mpBox"></div>
+
+    <div class="actions" style="margin-top:14px">
+      <button class="btn" id="oneClickAll" data-i="oneClickAll"></button>
+    </div>
+    <div class="msg" id="allMsg"></div>
+    <h3 data-i="allT"></h3>
+    <p class="hint" data-i="allHint"></p>
+    <button class="btn sec small" id="allBtn" data-i="allShow" style="margin-top:8px"></button>
+    <div id="allWrap" hidden>
+      <input id="filter" data-ph="filterPh">
+      <div class="actions" style="margin-top:8px">
+        <button class="btn sec small" id="selAll" data-i="selAll"></button>
+        <button class="btn sec small" id="selNone" data-i="selNone"></button>
+      </div>
+      <div class="count" id="listCount"></div>
+      <div id="mpList"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span><span data-i="s2"></span></h2>
+    <div class="row">
+      <div><label data-i="fName"></label><input id="fName" autocomplete="name"></div>
+      <div><label data-i="fYears"></label><input id="fYears" type="number" min="0" max="60"></div>
+    </div>
+    <label data-i="fAddr"></label><input id="fAddr" autocomplete="street-address">
+    <label data-i="fProf"></label><select id="fProf"></select>
+    <label data-i="fStory"></label>
+    <textarea id="fStory" data-ph="storyPh"></textarea>
+    <p class="hint" data-i="storyTip"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span><span data-i="s3"></span></h2>
+    <div class="meta" id="recips"></div>
+    <label data-i="subject"></label><input id="subject">
+    <label data-i="body"></label><textarea id="letter"></textarea>
+    <label class="chk" id="confirmRow"><input type="checkbox" id="confirm"><span data-i="confirm"></span></label>
+    <div id="bulkBox" hidden>
+      <p class="hint" id="bulkInfo"></p>
+      <div id="batches"></div>
+    </div>
+    <div class="actions" id="singleBox">
+      <a class="btn" id="sendGmail" data-i="sendGmail" href="#" target="_blank" rel="noopener"></a>
+      <a class="btn" id="sendOutlook" data-i="sendOutlook" href="#" target="_blank" rel="noopener"></a>
+      <a class="btn sec" id="sendMail" data-i="sendMail" href="#"></a>
+      <button class="btn sec" id="copyBtn" data-i="copy"></button>
+    </div>
+    <div class="msg" id="sendMsg"></div>
+  </section>
+</main>
+
+<footer data-i="foot"></footer>
+
+<script>
+"use strict";
+/* ================= CONFIG / DATA ================= */
+const BATCH = 30;          // max recipients per email (Gmail/Outlook URL and recipient limits)
+const CHIP_LIMIT = 15;     // above this, show a summary instead of chips
+const PAGE = 20;           // Members API page size
+const PARALLEL = 3;        // concurrent page requests when loading all MPs
+
+const API = {
+  postcode: pc => "https://api.postcodes.io/postcodes/" + encodeURIComponent(pc),
+  constituency: name => "https://members-api.parliament.uk/api/Location/Constituency/Search?take=10&searchText=" + encodeURIComponent(name),
+  members: skip => "https://members-api.parliament.uk/api/Members/Search?House=1&IsCurrentMember=true&take=" + PAGE + "&skip=" + skip,
+  contact: id => "https://members-api.parliament.uk/api/Members/" + id + "/Contact",
+  thumb: id => "https://members-api.parliament.uk/api/Members/" + id + "/Thumbnail"
+};
+
+/* Professions (data-driven). text = how the writer describes their work in the letter */
+const PROFESSIONS = [
+  { id: "ov",  tr: "Official Veterinarian (OV) - FSA", en: "Official Veterinarian (OV) - FSA",
+    text: "I work as an Official Veterinarian, delivering official controls in approved meat establishments on behalf of the Food Standards Agency." },
+  { id: "mhi", tr: "Meat Hygiene Inspector (MHI) - FSA", en: "Meat Hygiene Inspector (MHI) - FSA",
+    text: "I work as a Meat Hygiene Inspector, delivering official controls in approved meat establishments on behalf of the Food Standards Agency." },
+  { id: "vet", tr: "Klinikte çalışan veteriner hekim", en: "Veterinary surgeon in clinical practice",
+    text: "I work as a veterinary surgeon in clinical practice." },
+  { id: "ph",  tr: "Diğer halk sağlığı çalışanı", en: "Other public health professional",
+    text: "I work in public health." },
+  { id: "sup", tr: "Destekçi (bu meslekte değilim)", en: "Supporter (not in these professions)",
+    text: "" }
+];
+
+/* Letter (English, editable). Placeholders: {greeting} {constText} {yearsText} {profText} {storyText} {name} {address} {postcode} */
+const LETTER = {
+  subject: "Request to include veterinary surgeons, Official Veterinarians and Meat Hygiene Inspectors in the five-year public service route to settlement (One Health, food safety and animal disease control)",
+  greetingOwn: "Dear {mp},",
+  greetingGeneric: "Dear Member of Parliament,",
+  constOwn: "as a constituent in {const}",
+  constGeneric: "as a UK resident",
+  parts: [
+    "{greeting}",
+    "I am writing to you {constText}{yearsText}. {profText}",
+    "{storyText}",
+    "I am writing about the Government's response to the earned settlement consultation, published on 2 November 2026. I understand that the standard qualifying period for Indefinite Leave to Remain (ILR) will become ten years, and that a shorter five-year route will be available to people working in eligible public service occupations. As I understand the published list, it covers health, teaching and social work roles, but veterinary surgeons - including Official Veterinarians (OVs) - and Meat Hygiene Inspectors (MHIs) are not included. I would respectfully ask you to support adding these roles to the five-year public service route.",
+    "1. Veterinary public health is public health\nThe UK, like the World Health Organization and the World Organisation for Animal Health, follows a One Health approach: human, animal and environmental health are interconnected and must be considered as a single whole. Most new and emerging infectious diseases in people originate in animals. Veterinarians are on the front line of preventing, detecting and controlling diseases such as avian influenza, bovine tuberculosis and African swine fever, and of tackling antimicrobial resistance. These threats do not stop at borders, and the UK's protection depends on a skilled veterinary workforce that is part of a global system of surveillance, disease control and trade.",
+    "2. Official controls cannot run without OVs and MHIs\nOn behalf of the Food Standards Agency, OVs and MHIs carry out ante-mortem and post-mortem inspection, verify animal welfare at slaughter, sample for residues and diseases, and support the certification of meat for the domestic market and for export. An OV is required to be present during slaughter; without one, a plant cannot operate. This work protects consumers, supports farmers and underpins UK food exports.",
+    "3. The workforce relies on overseas-qualified professionals\nThe British Veterinary Association has estimated that around 95% of OVs working in UK abattoirs graduated overseas, and Food Standards Agency board papers have reported OV attrition of around 30% a year. UK veterinary schools cannot close this gap in the short term. Clinical practices, especially farm and rural practices that play a key role in disease surveillance, also depend heavily on overseas-qualified vets.",
+    "4. Comparable professions are already included\nVeterinary surgeons are degree-level professionals regulated by the Royal College of Veterinary Surgeons, in the same way that pharmacists, dentists and optometrists - who are on the list - are regulated in their fields. OVs and MHIs deliver a statutory public health function for a government department, even where they are employed through the Agency's service delivery partner.",
+    "Doubling the qualifying period risks experienced OVs, MHIs and vets leaving the UK or the sector, at a time when the country needs resilience against animal disease outbreaks and a stable food safety system.",
+    "I would be grateful if you could:\n- raise with the Home Secretary, and with the Secretary of State for Environment, Food and Rural Affairs, the case for adding veterinary surgeons (including Official Veterinarians) and Meat Hygiene Inspectors to the occupations eligible for the five-year public service route;\n- consider asking the Government, for example through a written parliamentary question, whether it has assessed the impact of the settlement changes on the delivery of official controls and on veterinary capacity during animal disease outbreaks;\n- let me know your view.",
+    "Thank you for your time and for considering this request.\n\nYours sincerely,\n\n{name}\n{address}\n{postcode}"
+  ]
+};
+
+const I18N = {
+  tr: {
+    bFood: "Gıda güvenliği", bAnimal: "Hayvan sağlığı",
+    title: "Sofranızı koruyanlar <em>10 yıl</em> beklememeli",
+    lead: "Official Veterinarian'lar, Meat Hygiene Inspector'lar ve veteriner hekimler her gün gıda güvenliğini, hayvan refahını ve salgın hastalıklara karşı ilk savunma hattını ayakta tutuyor. Bu meslekler de 5 yıllık kamu hizmeti yoluna eklensin diye milletvekillerine birlikte, tek sesle yazalım.",
+    ctaAll: "Tek tıkla tüm MP'lere yaz", ctaOwn: "Kendi MP'ni bul",
+    st1: "Mezbahalardaki OV'lerin yurt dışında mezun olduğu tahmin ediliyor", st1s: "Kaynak: BVA",
+    st2: "OV'lerin her yıl ayrılma oranı", st2s: "Kaynak: FSA yönetim kurulu, 2023",
+    st3: "Tek tıkla ulaşabileceğin milletvekili", st3s: "Veri: UK Parliament, canlı",
+    oneClickAll: "Tek tıkla tüm MP'leri seç",
+    fProf: "Mesleğin",
+    s1: "Milletvekilini bul", pcLabel: "Ev adresinin posta kodu", find: "Bul",
+    allT: "Tüm milletvekilleri",
+    allHint: "Listeden MP seçip mektubuna ekleyebilirsin. Arama ile filtreleyip 'Hepsini seç' dersen görünen tüm MP'ler seçilir. Cevap genelde sadece kendi MP'nden gelir.",
+    selAll: "Görünenlerin hepsini seç", selNone: "Seçimi temizle", selected: " MP seçildi",
+    ownSend: "Kendi MP'ne gönder", group: "Grup", sent: "açıldı",
+    bulkInfo: "Tek e-postaya bu kadar alıcı sığmadığı için seçilen MP'ler {n} gruba bölündü (her grupta en fazla {b} kişi). Her grubu ayrı ayrı aç ve gönder. Gruplarda mektup 'Dear Member of Parliament' diye başlar.",
+    allShow: "Tüm MP'leri göster", allHide: "Listeyi gizle", filterPh: "İsim, seçim bölgesi veya parti ile ara",
+    s2: "Bilgilerin", fName: "Ad Soyad", fYears: "Kaç yıldır İngiltere'desin? (isteğe bağlı)", fAddr: "Adres",
+    fStory: "Kendi durumun - birkaç cümle, İngilizce (isteğe bağlı)",
+    storyPh: "Örnek: I qualified in Turkey, moved to the UK in 2022 and have worked as an OV in a cattle plant since then. My family and I were planning to apply for ILR in 2027.",
+    storyTip: "Kendi cümlelerinle yazılmış mektuplar daha çok dikkate alınır. Bilgilerin hiçbir yere kaydedilmez.",
+    s3: "Kontrol et ve gönder", subject: "Konu", body: "Mektup (düzenleyebilirsin)",
+    confirm: "Bu MP'nin seçim bölgesinde yaşıyorum.",
+    sendGmail: "Gmail ile gönder", sendOutlook: "Outlook ile gönder", sendMail: "E-posta uygulaması", copy: "Kopyala",
+    foot: "MP bilgileri <a href=\"https://members-api.parliament.uk\" target=\"_blank\" rel=\"noopener\">UK Parliament</a> ve <a href=\"https://postcodes.io\" target=\"_blank\" rel=\"noopener\">postcodes.io</a> üzerinden canlı gelir. Resmi bilgi: <a href=\"https://www.gov.uk/government/consultations/earned-settlement\" target=\"_blank\" rel=\"noopener\">GOV.UK - Earned settlement</a>",
+    to: "Kime", cc: "Bilgi (CC)", none: "henüz alıcı yok",
+    m: {
+      pcEmpty: "Lütfen posta kodunu gir.", loading: "Yükleniyor...", pcBad: "Posta kodu bulunamadı.",
+      noMp: "Bu bölge için MP bulunamadı.", net: "Bağlantı hatası, tekrar dene.",
+      noEmail: "Bu MP için kayıtlı e-posta yok.", needRecip: "Önce en az bir MP seç.",
+      needName: "Adını ve adresini yaz.", needConfirm: "Onay kutusunu işaretle.",
+      copied: "Kopyalandı.", opened: "E-posta açıldı, Gönder'e basmayı unutma.",
+      emails: "E-posta adresleri alınıyor: ",
+      hostHint: "Sayfayı önizlemede değil, GitHub Pages linkinden veya tarayıcıda açtığından emin ol.", listed: " MP listeleniyor", own: "Bu zaten senin MP'n.",
+      fetching: "E-posta adresleri alınıyor, birkaç saniye bekle."
+    },
+    constituency: "Seçim bölgesi"
+  },
+  en: {
+    bFood: "Food safety", bAnimal: "Animal health",
+    title: "Those who keep your food safe <em>should not wait 10 years</em>",
+    lead: "Official Veterinarians, Meat Hygiene Inspectors and vets protect food safety and animal welfare every day, and are the first line of defence against disease outbreaks. Let's write to MPs together and ask for these professions to be added to the five-year public service route.",
+    ctaAll: "Write to all MPs in one click", ctaOwn: "Find your own MP",
+    st1: "of OVs in UK abattoirs are estimated to have graduated overseas", st1s: "Source: BVA",
+    st2: "annual attrition rate among OVs", st2s: "Source: FSA board paper, 2023",
+    st3: "MPs you can reach in one click", st3s: "Data: UK Parliament, live",
+    oneClickAll: "Select all MPs in one click",
+    fProf: "Your profession",
+    s1: "Find your MP", pcLabel: "Your home postcode", find: "Find",
+    allT: "All MPs",
+    allHint: "Pick MPs from the list to add them to your email. Filter with the search box and press 'Select all' to pick every MP shown. Replies usually only come from your own MP.",
+    selAll: "Select all shown", selNone: "Clear selection", selected: " MPs selected",
+    ownSend: "Send to your own MP", group: "Group", sent: "opened",
+    bulkInfo: "One email cannot hold this many recipients, so the selected MPs are split into {n} groups (up to {b} each). Open and send each group separately. Group emails start with 'Dear Member of Parliament'.",
+    allShow: "Show all MPs", allHide: "Hide list", filterPh: "Search by name, constituency or party",
+    s2: "Your details", fName: "Full name", fYears: "Years in the UK (optional)", fAddr: "Address",
+    fStory: "Your situation - a few sentences (optional)",
+    storyPh: "e.g. I qualified overseas, moved to the UK in 2022 and have worked as an OV in a cattle plant since then. My family and I were planning to apply for ILR in 2027.",
+    storyTip: "Letters in your own words carry more weight. Your details are not stored anywhere.",
+    s3: "Check and send", subject: "Subject", body: "Letter (editable)",
+    confirm: "I live in this MP's constituency.",
+    sendGmail: "Send with Gmail", sendOutlook: "Send with Outlook", sendMail: "Email app", copy: "Copy",
+    foot: "MP details come live from <a href=\"https://members-api.parliament.uk\" target=\"_blank\" rel=\"noopener\">UK Parliament</a> and <a href=\"https://postcodes.io\" target=\"_blank\" rel=\"noopener\">postcodes.io</a>. Official information: <a href=\"https://www.gov.uk/government/consultations/earned-settlement\" target=\"_blank\" rel=\"noopener\">GOV.UK - Earned settlement</a>",
+    to: "To", cc: "CC", none: "no recipients yet",
+    m: {
+      pcEmpty: "Please enter your postcode.", loading: "Loading...", pcBad: "Postcode not found.",
+      noMp: "No MP found for this constituency.", net: "Connection error, please try again.",
+      noEmail: "No email on record for this MP.", needRecip: "Pick at least one MP first.",
+      needName: "Enter your name and address.", needConfirm: "Tick the confirmation box.",
+      copied: "Copied.", opened: "Email opened - remember to press Send.",
+      emails: "Getting email addresses: ",
+      hostHint: "Make sure you open the page from its GitHub Pages link or a normal browser tab, not a preview.", listed: " MPs listed", own: "This is already your MP.",
+      fetching: "Getting email addresses, please wait a moment."
+    },
+    constituency: "Constituency"
+  }
+};
+
+/* ================= STATE / HELPERS ================= */
+const S = { lang: "tr", mp: null, pc: "", edited: false, all: null, extra: [], emailCache: {}, sentBatches: new Set() };
+const $ = id => document.getElementById(id);
+const t = k => I18N[S.lang][k];
+const tm = k => I18N[S.lang].m[k];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const normPc = s => String(s || "").toUpperCase().replace(/\s+/g, "");
+const fmtPc = s => { const p = normPc(s); return p.length > 3 ? p.slice(0, -3) + " " + p.slice(-3) : p; };
+const setMsg = (el, text, cls) => { el.textContent = text || ""; el.className = "msg" + (cls ? " " + cls : ""); };
+async function getJSON(url, tries = 3){
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+      return await r.json();
+    } catch (e) {
+      if (e.status === 404 || i >= tries) throw e;
+      await new Promise(res => setTimeout(res, (e.status === 429 ? 3000 : 800) * i));
+    }
+  }
+}
+/* light cache (24h) so repeated visits do not hammer the Parliament API */
+const CACHE_KEY = "ilr_mp_cache_v1", CACHE_MS = 24 * 3600 * 1000;
+function cacheLoad(){
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (c && Date.now() - c.t < CACHE_MS) return c;
+  } catch (e) {}
+  return null;
+}
+function cacheSave(){
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), all: S.all, emails: S.emailCache })); } catch (e) {}
+}
+let saveTimer = null;
+function cacheSaveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(cacheSave, 1500); }
+
+function toMp(v){
+  return {
+    id: v.id,
+    name: v.nameDisplayAs,
+    party: v.latestParty ? v.latestParty.name : "",
+    constituency: v.latestHouseMembership ? v.latestHouseMembership.membershipFrom : "",
+    thumb: v.thumbnailUrl || API.thumb(v.id)
+  };
+}
+async function getEmail(id){
+  if (id in S.emailCache) return S.emailCache[id];
+  let email = "";
+  try {
+    const arr = (await getJSON(API.contact(id))).value || [];
+    const pick = arr.find(x => x.typeId === 1 && x.email) || arr.find(x => x.email);
+    email = pick ? pick.email.trim() : "";
+  } catch (e) { return ""; }   // do not cache network failures
+  S.emailCache[id] = email;
+  cacheSaveSoon();
+  return email;
+}
+
+/* ================= LANGUAGE ================= */
+function applyLang(){
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-i]").forEach(el => {
+    const v = t(el.dataset.i); if (v == null) return;
+    if (/<(a|em) /.test(v) || /<em>/.test(v)) el.innerHTML = v; else el.textContent = v;
+  });
+  document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = t(el.dataset.ph) || ""; });
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === S.lang));
+  $("allBtn").textContent = $("allWrap").hidden ? t("allShow") : t("allHide");
+  const ps = $("fProf"), pv = ps.value;
+  ps.innerHTML = PROFESSIONS.map(x => `<option value="${x.id}">${esc(x[S.lang])}</option>`).join("");
+  if (pv) ps.value = pv;
+  renderMp(); renderChips(); renderList();
+}
+
+/* ================= OWN MP (POSTCODE) ================= */
+async function lookup(){
+  const pc = normPc($("pc").value), msg = $("pcMsg");
+  if (!pc) return setMsg(msg, tm("pcEmpty"), "err");
+  setMsg(msg, tm("loading")); $("pcBtn").disabled = true;
+  try {
+    let pd;
+    try { pd = await getJSON(API.postcode(pc)); }
+    catch (e) { if (e.status === 404) return setMsg(msg, tm("pcBad"), "err"); throw e; }
+    const r = pd.result || {};
+    const cname = r.parliamentary_constituency_2024 || r.parliamentary_constituency;
+    if (!cname) return setMsg(msg, tm("pcBad"), "err");
+    const cs = await getJSON(API.constituency(cname));
+    const items = (cs.items || []).map(i => i.value);
+    const hit = items.find(c => (c.name || "").toLowerCase() === cname.toLowerCase()) || items[0];
+    const m = hit && hit.currentRepresentation && hit.currentRepresentation.member && hit.currentRepresentation.member.value;
+    if (!m) return setMsg(msg, tm("noMp"), "err");
+    S.pc = pc;
+    S.mp = { id: m.id, name: m.nameDisplayAs, party: m.latestParty ? m.latestParty.name : "",
+             thumb: m.thumbnailUrl || API.thumb(m.id), constituency: hit.name };
+    S.mp.email = await getEmail(m.id);
+    S.extra = S.extra.filter(x => x.id !== S.mp.id);
+    setMsg(msg, "");
+    renderMp(); renderChips(); renderList();
+    regenerate(true);
+  } catch (e) { setMsg(msg, tm("net"), "err"); }
+  finally { $("pcBtn").disabled = false; }
+}
+
+function renderMp(){
+  const m = S.mp;
+  $("mpBox").innerHTML = !m ? "" : `<div class="mp"><img alt="" src="${esc(m.thumb)}"><div>
+    <div class="nm">${esc(m.name)}</div>
+    <div class="meta">${esc(t("constituency"))}: ${esc(m.constituency)}</div>
+    <div class="meta">${m.email ? esc(m.email) : esc(tm("noEmail"))}</div>
+  </div></div>`;
+}
+
+/* ================= ALL MPs ================= */
+async function loadAll(){
+  const cnt = $("listCount"), am = $("allMsg");
+  const show = (txt, cls) => { cnt.textContent = txt; setMsg(am, txt, cls); };
+  show(tm("loading"));
+  try {
+    const first = await getJSON(API.members(0));
+    const total = first.totalResults || 0;
+    const out = (first.items || []).map(i => toMp(i.value));
+    const skips = [];
+    for (let s = PAGE; s < total; s += PAGE) skips.push(s);
+    for (let i = 0; i < skips.length; i += PARALLEL) {
+      const batch = await Promise.all(skips.slice(i, i + PARALLEL).map(s => getJSON(API.members(s))));
+      batch.forEach(b => (b.items || []).forEach(it => out.push(toMp(it.value))));
+      show(tm("loading") + " " + out.length + " / " + total);
+    }
+    out.sort((a, b) => a.constituency.localeCompare(b.constituency));
+    S.all = out;
+    cacheSave();
+    setMsg(am, "");
+    renderList();
+  } catch (e) { show(tm("net") + " (" + (e.message || e) + ") " + tm("hostHint"), "err"); }
+}
+
+function renderList(){
+  if (!S.all) return;
+  const q = $("filter").value.trim().toLowerCase();
+  const rows = S.all.filter(m => !q || (m.name + " " + m.constituency + " " + m.party).toLowerCase().includes(q));
+  $("listCount").textContent = rows.length + tm("listed");
+  const sel = new Set(S.extra.map(x => x.id));
+  const ownId = S.mp ? S.mp.id : null;
+  $("mpList").innerHTML = rows.map(m => `<div class="li${sel.has(m.id) || m.id === ownId ? " on" : ""}" data-id="${m.id}">
+    <input type="checkbox"${sel.has(m.id) || m.id === ownId ? " checked" : ""}${m.id === ownId ? " disabled" : ""}>
+    <img alt="" loading="lazy" src="${esc(m.thumb)}">
+    <div><div class="n">${esc(m.name)}</div><div class="c">${esc(m.constituency)} - ${esc(m.party)}</div></div>
+  </div>`).join("");
+}
+
+async function toggleExtra(id){
+  const msg = $("sendMsg");
+  if (S.mp && S.mp.id === id) return setMsg(msg, tm("own"));
+  const ix = S.extra.findIndex(x => x.id === id);
+  if (ix >= 0) S.extra.splice(ix, 1);
+  else {
+    const m = S.all.find(x => x.id === id);
+    if (!m) return;
+    addExtra(m);
+    fetchEmails();
+  }
+  S.sentBatches.clear();
+  renderList(); renderChips(); regenerate(false); updateLinks();
+}
+
+function addExtra(m){
+  const entry = Object.assign({}, m, { email: m.id in S.emailCache ? S.emailCache[m.id] : null });
+  S.extra.push(entry);
+}
+
+function selectAllShown(){
+  const q = $("filter").value.trim().toLowerCase();
+  const have = new Set(S.extra.map(x => x.id));
+  if (S.mp) have.add(S.mp.id);
+  S.all.filter(m => !q || (m.name + " " + m.constituency + " " + m.party).toLowerCase().includes(q))
+       .forEach(m => { if (!have.has(m.id)) addExtra(m); });
+  S.sentBatches.clear();
+  renderList(); renderChips(); regenerate(false); updateLinks();
+  fetchEmails();
+}
+
+function clearExtra(){
+  S.extra = []; S.sentBatches.clear();
+  renderList(); renderChips(); regenerate(false); updateLinks();
+}
+
+/* fetch missing emails with limited parallelism */
+let fetching = false;
+async function fetchEmails(){
+  if (fetching) return;
+  fetching = true;
+  try {
+    let pending;
+    while ((pending = S.extra.filter(m => m.email === null)).length) {
+      const total = S.extra.length;
+      setMsg($("sendMsg"), tm("emails") + (total - pending.length) + " / " + total);
+      await Promise.all(pending.slice(0, PARALLEL).map(async m => {
+        const e = await getEmail(m.id);
+        S.extra.filter(x => x.id === m.id).forEach(x => { x.email = e; });
+      }));
+      scheduleUpdate();
+    }
+    setMsg($("sendMsg"), "");
+  } finally { fetching = false; scheduleUpdate(); }
+}
+let rafPending = false;
+function scheduleUpdate(){
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; renderChips(); updateLinks(); });
+}
+
+function renderChips(){
+  if (S.extra.length > CHIP_LIMIT) {
+    $("chips").innerHTML = `<span class="chip">${S.extra.length}${esc(t("selected"))}<button data-clear="1" aria-label="clear">x</button></span>`;
+    renderRecips();
+    return;
+  }
+  $("chips").innerHTML = S.extra.map(m => `<span class="chip">${esc(m.name)}${m.email === "" ? " (" + esc(tm("noEmail")) + ")" : ""}<button data-id="${m.id}" aria-label="remove">x</button></span>`).join("");
+  renderRecips();
+}
+
+/* ================= RECIPIENTS ================= */
+function allRecipients(){
+  const list = [];
+  if (S.mp && S.mp.email) list.push(S.mp.email);
+  S.extra.forEach(m => { if (m.email && !list.includes(m.email)) list.push(m.email); });
+  return list;
+}
+function isBulk(){ return allRecipients().length > BATCH; }
+function recipients(){
+  const extras = S.extra.filter(m => m.email).map(m => m.email);
+  const own = S.mp && S.mp.email ? S.mp.email : "";
+  if (own) return { to: [own], cc: extras.filter(x => x !== own) };
+  return { to: extras, cc: [] };
+}
+function renderRecips(){
+  const bulk = isBulk();
+  $("bulkBox").hidden = !bulk;
+  $("singleBox").hidden = bulk;
+  $("confirmRow").hidden = !S.mp;
+  if (bulk) { $("recips").textContent = allRecipients().length + t("selected"); return; }
+  const r = recipients();
+  const parts = [];
+  parts.push(esc(t("to")) + ": " + (r.to.length ? esc(r.to.join(", ")) : esc(t("none"))));
+  if (r.cc.length) parts.push(esc(t("cc")) + ": " + esc(r.cc.join(", ")));
+  $("recips").innerHTML = parts.join("<br>");
+}
+
+/* ================= LETTER ================= */
+function buildLetter(){
+  const years = $("fYears").value.trim();
+  const story = $("fStory").value.trim();
+  const own = !!S.mp;
+  const map = {
+    mp: own ? S.mp.name : "", const: own ? S.mp.constituency : "",
+    yearsText: years ? ", and I have lived in the UK for " + years + " years" : "",
+    storyText: story,
+    profText: (PROFESSIONS.find(x => x.id === $("fProf").value) || PROFESSIONS[0]).text,
+    name: $("fName").value.trim() || "[Your name]",
+    address: $("fAddr").value.trim() || "[Your address]",
+    postcode: S.pc ? fmtPc(S.pc) : "[Postcode]"
+  };
+  const fill = s => s.replace(/\{(\w+)\}/g, (_, k) => map[k] != null ? map[k] : "");
+  map.greeting = fill(own ? LETTER.greetingOwn : LETTER.greetingGeneric);
+  map.constText = fill(own ? LETTER.constOwn : LETTER.constGeneric);
+  return LETTER.parts.map(fill).filter(p => p.trim()).join("\n\n");
+}
+
+/* group version: generic greeting on the first line */
+function genericBody(bd){
+  const lines = bd.split("\n");
+  if (S.mp && lines[0].trim() === LETTER.greetingOwn.replace("{mp}", S.mp.name)) lines[0] = LETTER.greetingGeneric;
+  return lines.join("\n");
+}
+
+function regenerate(force){
+  if (S.edited && !force) return;
+  $("letter").value = buildLetter();
+  S.edited = false;
+  updateLinks();
+}
+
+function links(to, cc, su, bd){
+  const e = encodeURIComponent;
+  to = to.join(","); cc = cc.join(",");
+  return {
+    gmail: "https://mail.google.com/mail/?view=cm&fs=1&to=" + e(to) + (cc ? "&cc=" + e(cc) : "") + "&su=" + e(su) + "&body=" + e(bd),
+    outlook: "https://outlook.live.com/mail/0/deeplink/compose?to=" + e(to) + (cc ? "&cc=" + e(cc) : "") + "&subject=" + e(su) + "&body=" + e(bd),
+    mail: "mailto:" + to + "?" + (cc ? "cc=" + e(cc) + "&" : "") + "subject=" + e(su) + "&body=" + e(bd)
+  };
+}
+
+function updateLinks(){
+  const su = $("subject").value, bd = $("letter").value;
+  const r = recipients();
+  const L = links(r.to, r.cc, su, bd);
+  $("sendGmail").href = L.gmail; $("sendOutlook").href = L.outlook; $("sendMail").href = L.mail;
+  renderRecips();
+  if (isBulk()) renderBatches(su, bd);
+}
+
+function renderBatches(su, bd){
+  const own = S.mp && S.mp.email ? S.mp.email : "";
+  const others = allRecipients().filter(x => x !== own);
+  const groups = [];
+  for (let i = 0; i < others.length; i += BATCH) groups.push(others.slice(i, i + BATCH));
+  $("bulkInfo").textContent = t("bulkInfo").replace("{n}", groups.length).replace("{b}", BATCH);
+  const gbd = genericBody(bd);
+  const row = (key, label, to, body) => {
+    const L = links(to, [], su, body);
+    const done = S.sentBatches.has(key);
+    return `<div class="batch${done ? " done" : ""}" data-key="${key}"><span class="lbl">${esc(label)}${done ? " - " + esc(t("sent")) : ""}</span>
+      <a class="btn small" href="${esc(L.gmail)}" target="_blank" rel="noopener">Gmail</a>
+      <a class="btn small" href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a>
+      <a class="btn sec small" href="${esc(L.mail)}">${esc(t("sendMail"))}</a></div>`;
+  };
+  let html = own ? row("own", t("ownSend") + " (" + S.mp.name + ")", [own], bd) : "";
+  groups.forEach((g, i) => { html += row("g" + i, t("group") + " " + (i + 1) + " / " + groups.length + " (" + g.length + ")", g, gbd); });
+  $("batches").innerHTML = html;
+}
+
+function guardSend(ev){
+  const msg = $("sendMsg");
+  let err = "";
+  if (S.extra.some(m => m.email === null)) err = tm("fetching");
+  else if (!recipients().to.length) err = S.mp && !S.mp.email ? tm("noEmail") : tm("needRecip");
+  else if (!$("fName").value.trim() || !$("fAddr").value.trim()) err = tm("needName");
+  else if (S.mp && !$("confirm").checked) err = tm("needConfirm");
+  if (err) { ev.preventDefault(); return setMsg(msg, err, "err"); }
+  setMsg(msg, tm("opened"), "ok");
+  const b = ev.currentTarget && ev.currentTarget.closest ? ev.currentTarget.closest(".batch") : null;
+  if (b) { S.sentBatches.add(b.dataset.key); setTimeout(updateLinks, 0); }
+  else updateLinks();
+}
+
+/* ================= EVENTS / INIT ================= */
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => { S.lang = b.dataset.lang; applyLang(); }));
+$("pcBtn").addEventListener("click", lookup);
+$("pc").addEventListener("keydown", e => { if (e.key === "Enter") lookup(); });
+$("allBtn").addEventListener("click", () => {
+  const w = $("allWrap");
+  w.hidden = !w.hidden;
+  $("allBtn").textContent = w.hidden ? t("allShow") : t("allHide");
+  if (!w.hidden && !S.all) loadAll();
+});
+$("filter").addEventListener("input", renderList);
+$("mpList").addEventListener("click", e => {
+  const row = e.target.closest(".li"); if (!row) return;
+  if (e.target.tagName === "INPUT") e.preventDefault();
+  toggleExtra(+row.dataset.id);
+});
+$("chips").addEventListener("click", e => {
+  if (e.target.closest("button[data-clear]")) return clearExtra();
+  const b = e.target.closest("button[data-id]"); if (b) toggleExtra(+b.dataset.id);
+});
+$("selAll").addEventListener("click", () => { if (S.all) selectAllShown(); });
+$("selNone").addEventListener("click", clearExtra);
+$("batches").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a) return;
+  guardSend({ preventDefault: () => e.preventDefault(), currentTarget: a });
+});
+["fName","fYears","fAddr","fStory"].forEach(id => $(id).addEventListener("input", () => regenerate(false)));
+$("fProf").addEventListener("change", () => regenerate(false));
+$("ctaAll").addEventListener("click", () => { $("oneClickAll").scrollIntoView({ behavior: "smooth", block: "center" }); $("oneClickAll").click(); });
+$("ctaOwn").addEventListener("click", () => { $("pc").scrollIntoView({ behavior: "smooth", block: "center" }); $("pc").focus(); });
+$("oneClickAll").addEventListener("click", async () => {
+  const b = $("oneClickAll"); b.disabled = true;
+  setMsg($("allMsg"), tm("loading"));
+  if (!S.all) await loadAll();
+  b.disabled = false;
+  if (!S.all) return;
+  $("filter").value = "";
+  $("allWrap").hidden = false;
+  $("allBtn").textContent = t("allHide");
+  selectAllShown();
+  setMsg($("allMsg"), S.extra.length + (S.mp ? 1 : 0) + t("selected"), "ok");
+});
+$("letter").addEventListener("input", () => { S.edited = true; updateLinks(); });
+$("subject").addEventListener("input", updateLinks);
+["sendGmail","sendOutlook","sendMail"].forEach(id => $(id).addEventListener("click", guardSend));
+$("copyBtn").addEventListener("click", async () => {
+  const txt = $("subject").value + "\n\n" + $("letter").value;
+  try { await navigator.clipboard.writeText(txt); } catch (e) { $("letter").select(); document.execCommand("copy"); }
+  setMsg($("sendMsg"), tm("copied"), "ok");
+});
+const cached = cacheLoad();
+if (cached) { S.all = cached.all || null; S.emailCache = cached.emails || {}; }
+$("subject").value = LETTER.subject;
+applyLang();
+regenerate(true);
+</script>
+</body>
+</html>
