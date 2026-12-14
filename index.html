@@ -489,27 +489,41 @@ function renderMp(){
 }
 
 /* ================= ALL MPs ================= */
+/* 1) mps.json next to this page (built weekly by GitHub Actions, includes emails)
+   2) fallback: live Parliament API, one page at a time, keeping whatever loads */
 async function loadAll(){
   const cnt = $("listCount"), am = $("allMsg");
   const show = (txt, cls) => { cnt.textContent = txt; setMsg(am, txt, cls); };
   show(tm("loading"));
   try {
-    const first = await getJSON(API.members(0));
-    const total = first.totalResults || 0;
-    const out = (first.items || []).map(i => toMp(i.value));
-    const skips = [];
-    for (let s = PAGE; s < total; s += PAGE) skips.push(s);
-    for (let i = 0; i < skips.length; i += PARALLEL) {
-      const batch = await Promise.all(skips.slice(i, i + PARALLEL).map(s => getJSON(API.members(s))));
-      batch.forEach(b => (b.items || []).forEach(it => out.push(toMp(it.value))));
-      show(tm("loading") + " " + out.length + " / " + total);
+    const r = await fetch("mps.json", { cache: "no-cache" });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && Array.isArray(d.mps) && d.mps.length > 500) {
+        S.all = d.mps.map(m => ({ id: m.id, name: m.name, party: m.party, constituency: m.constituency, thumb: m.thumb }));
+        d.mps.forEach(m => { if (m.email) S.emailCache[m.id] = m.email; });
+        cacheSave(); setMsg(am, ""); renderList();
+        return;
+      }
     }
-    out.sort((a, b) => a.constituency.localeCompare(b.constituency));
-    S.all = out;
-    cacheSave();
-    setMsg(am, "");
-    renderList();
-  } catch (e) { show(tm("net") + " (" + (e.message || e) + ") " + tm("hostHint"), "err"); }
+  } catch (e) { /* no local file - use live API */ }
+
+  const out = [], seen = new Set();
+  let total = 0, failed = 0, lastErr = null;
+  const addPage = d => (d.items || []).forEach(it => { const m = toMp(it.value); if (!seen.has(m.id)) { seen.add(m.id); out.push(m); } });
+  try { const first = await getJSON(API.members(0)); total = first.totalResults || 0; addPage(first); }
+  catch (e) { return show(tm("net") + " (" + (e.message || e) + ") " + tm("hostHint"), "err"); }
+  for (let s = PAGE; s < total; s += PAGE) {
+    try { addPage(await getJSON(API.members(s))); }
+    catch (e) { failed++; lastErr = e; }
+    show(tm("loading") + " " + out.length + " / " + total);
+  }
+  out.sort((a, b) => a.constituency.localeCompare(b.constituency));
+  S.all = out;
+  if (!failed) cacheSave();
+  renderList();
+  if (failed) show(out.length + " / " + total + " - " + tm("net") + " (" + (lastErr.message || lastErr) + ")", "err");
+  else setMsg(am, "");
 }
 
 function renderList(){
